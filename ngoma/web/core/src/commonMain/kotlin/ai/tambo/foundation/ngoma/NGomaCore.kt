@@ -6,6 +6,8 @@ import ai.tambo.foundation.ngoma.generated.registerAllTModels
 import ai.tambo.foundation.ngoma.models.Note
 import ai.tambo.tmodeler.ms.ext.filter
 import ai.tambo.tmodeler.ms.ext.lazy
+import ai.tambo.tmodeler.ms.ext.save
+import ai.tambo.tmodeler.scheduler.TGate
 import ai.tambo.tmodeler.tmodelerInit
 import kotlin.js.ExperimentalJsExport
 import kotlin.js.JsExport
@@ -30,10 +32,13 @@ object NGomaCore {
     }
 
     fun createNote(title: String, content: String): Double {
-        val note = Note()
-        note.title_ = title
-        note.content_ = content
-        note.isave()
+        // Toute écriture passe par TGate.data (accès sûr à la base). Jamais isave / idelete.
+        TGate.data {
+            val note = Note()
+            note.title_ = title
+            note.content_ = content
+            Note.tms.save(note)
+        }
         return 1.0
     }
 
